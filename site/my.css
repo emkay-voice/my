@@ -35,6 +35,8 @@ p { line-height: 1.45; }
 .card.big { padding: 22px; }
 .card p { color: #c7d0dc; margin: 6px 0 12px; }
 details summary { cursor: pointer; font-weight: 600; }
+.steps { color: #c7d0dc; line-height: 1.5; padding-left: 22px; margin: 6px 0 12px; }
+.steps li { margin: 6px 0; }
 input, select { font: inherit; font-size: 16px; color: var(--fg); background: #0b1016; border: 1px solid var(--line);
   border-radius: 12px; padding: 11px 14px; outline: none; min-width: 0; }
 input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }

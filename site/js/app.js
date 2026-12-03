@@ -34,6 +34,9 @@ function translate() {
   document.documentElement.lang = lang;
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll("[data-t-placeholder]")) el.placeholder = t(el.dataset.tPlaceholder);
+  // the GitHub steps, with their addresses as links that open beside the page
+  $("start-steps").innerHTML = [1, 2, 3, 4].map((n) => `<li>${esc(t(`start.step${n}`)).replace(
+    /github\.com\/[\w\-\/]+/g, (u) => `<a href="https://${u}" target="_blank" rel="noopener">${u}</a>`)}</li>`).join("");
   // each language by its own name, as the store does
   $("lang").innerHTML = Object.keys(texts).map((l) => {
     const own = new Intl.DisplayNames([l], { type: "language" }).of(l) || l;
