@@ -93,6 +93,29 @@ $("login").onsubmit = (e) => {
   if (!found) { $("login-error").textContent = t("login.bad"); $("login-error").hidden = false; return; }
   enter(() => Group.join(found.secret, found.storage, t("title")));
 };
+// scan the code with this browser's camera, where the browser can read QR
+// codes itself (Chrome on Android, Edge); nothing is sent anywhere
+if ("BarcodeDetector" in window) {
+  $("scan").hidden = false;
+  $("scan").onclick = async () => {
+    const video = $("scanner");
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    } catch { return; }
+    video.srcObject = stream;
+    video.hidden = false;
+    await video.play();
+    const detector = new BarcodeDetector({ formats: ["qr_code"] });
+    const stop = () => { stream.getTracks().forEach((tr) => tr.stop()); video.hidden = true; };
+    for (let i = 0; i < 600 && !video.hidden; i++) {   // up to a minute
+      const found = (await detector.detect(video).catch(() => [])).map((c) => readCode(c.rawValue)).find(Boolean);
+      if (found) { stop(); return enter(() => Group.join(found.secret, found.storage, t("title"))); }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    stop();
+  };
+}
 $("start").onsubmit = (e) => {
   e.preventDefault();
   enter(() => Group.start({ type: "github", repo: $("repo").value, token: $("token").value }, t("title")));
@@ -302,7 +325,10 @@ async function showCode() {
       document.head.appendChild(s);
     });
   }
-  const code = group.code();
+  // a link to Emkay itself: scanned with a phone's camera, its Emkay opens
+  // and joins (Emkay's #join=); copied, it can be pasted under Join, and
+  // this page logs in with it too. The code after "#" stays in the browser
+  const code = "https://app.emkay.ai/#join=" + group.code();
   const qr = window.qrcode(0, "M");
   window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
   qr.addData(code, "Byte");

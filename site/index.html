@@ -36,6 +36,9 @@
           <input id="code" type="password" autocomplete="off" spellcheck="false" data-t-placeholder="login.code">
           <button class="btn primary" data-t="login.button"></button>
         </form>
+        <!-- the browser's own QR reader (BarcodeDetector) where it has one -->
+        <button id="scan" class="btn" data-t="login.scan" hidden></button>
+        <video id="scanner" playsinline muted hidden></video>
         <p class="hint" data-t="login.kept"></p>
         <p class="error" id="login-error" hidden></p>
       </div>

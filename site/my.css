@@ -93,3 +93,5 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px v
 
 footer { max-width: 1000px; margin: 0 auto; padding: 10px 16px 40px; color: var(--muted); font-size: 13px; }
 @media (max-width: 560px) { .open-emkay { display: none; } .row { flex-direction: column; } }
+#scan { margin-top: 10px; }
+#scanner { display: block; width: 100%; max-width: 360px; border-radius: 14px; margin-top: 12px; background: #000; }
