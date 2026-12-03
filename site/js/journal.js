@@ -8,7 +8,7 @@ export const VERSION = 1;
 
 export function empty(device, name, kind = "page") {
   return { v: VERSION, device, name, kind, seen: 0, seq: 0, events: [], values: {}, settings: {},
-    config: {}, library: {}, orders: [], applied: [], here: {}, meta: {} };
+    config: {}, library: {}, orders: [], applied: [], here: {}, meta: {}, removed: {} };
 }
 
 const now = () => Date.now() / 1000;
@@ -49,7 +49,7 @@ export class Journal {
 const newer = (a, aDev, b, bDev) => (a.t ?? 0) > (b.t ?? 0) || ((a.t ?? 0) === (b.t ?? 0) && aDev > bDev);
 
 export function merge(files) {
-  const out = { events: [], orders: [], values: {}, settings: {}, config: {}, library: {}, devices: [],
+  const out = { events: [], orders: [], values: {}, settings: {}, config: {}, library: {}, removed: {}, devices: [],
     meta: {}, applied: new Set(), winners: {} };
   const seen = new Set();
   const sorted = [...files].sort((a, b) => ((a.device ?? "") < (b.device ?? "") ? -1 : (a.device ?? "") > (b.device ?? "") ? 1 : 0));
@@ -78,7 +78,7 @@ export function merge(files) {
         }
       }
     }
-    for (const section of ["config", "library"]) {
+    for (const section of ["config", "library", "removed"]) {
       for (const [key, entry] of Object.entries(f[section] ?? {})) {
         const w = `${section}\u0000\u0000${key}`;
         const have = out[section][key];
@@ -89,6 +89,9 @@ export function merge(files) {
       }
     }
   }
+  // a member taken off the list is not shown; what it did still counts. One
+  // that writes again after it was removed is in use, and is shown again
+  out.devices = out.devices.filter((d) => d.seen > (out.removed[d.device]?.t ?? -1));
   for (const section of ["events", "orders"]) {
     out[section].sort((a, b) => (a.t ?? 0) - (b.t ?? 0) || ((a.id ?? "") < (b.id ?? "") ? -1 : 1));
   }

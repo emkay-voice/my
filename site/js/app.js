@@ -120,9 +120,9 @@ $("start").onsubmit = (e) => {
   e.preventDefault();
   enter(() => Group.start({ type: "github", repo: $("repo").value, token: $("token").value }, t("title")));
 };
-$("logout").onclick = () => {
+$("logout").onclick = async () => {
   if (!confirm(t("logout.sure"))) return;
-  Group.forget();
+  await group.leave();
   group = null;
   render();
 };
@@ -212,7 +212,8 @@ function deviceView() {
     <h2 style="margin-top:12px">${esc(d.name)}</h2>
     <p class="muted">${esc(d.seen ? t("device.seen", { when: when(d.seen) }) : t("device.never"))}</p>
     ${missing ? `<div class="section-title">${esc(t("device.from_library"))}</div><div class="list">${missing}</div>` : ""}
-    <div class="section-title">${esc(t("device.installed"))}</div><div class="list">${rows}</div>`;
+    <div class="section-title">${esc(t("device.installed"))}</div><div class="list">${rows}</div>
+    <button class="btn small bad" data-act="remove">${esc(t("device.remove"))}</button>`;
 }
 
 // a skill's settings, from its settingsmeta (the OVOS format), with the
@@ -279,6 +280,9 @@ function wire(view) {
       const skill = el.dataset.skill;
       switch (el.dataset.act) {
         case "back": device = null; render(); break;
+        case "remove":
+          if (confirm(t("device.remove.sure"))) { group.remove(device); device = null; changed(); }
+          break;
         case "install": group.order(device, "install", skill); changed(); break;
         case "uninstall": group.order(device, "uninstall", skill); changed(); break;
         case "toggle": {

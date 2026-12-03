@@ -126,6 +126,20 @@ export class Group {
     return Object.entries(this.view.library).filter(([, e]) => e.want).map(([skill]) => skill).sort();
   }
 
+  /** Take a device off the list: what it did still counts, and one still in
+   * use is back when it writes again. */
+  remove(device) { this.journal.setFlat("removed", device, {}); this.remerge(); this.save(); }
+
+  /** Logging out: off the others' list too, if the storage can be reached. */
+  async leave() {
+    try {
+      this._folder ??= await groupId(this.secret);
+      this.journal.data.removed[this.me] = { t: Date.now() / 1000 + 1 };
+      await this.backend().write(`${this.me}.sealed`, await sealJSON(this.secret, this.journal.data));
+    } catch { /* offline: the others keep seeing it until removed there */ }
+    Group.forget();
+  }
+
   addToLibrary(skill) { this.journal.setFlat("library", skill, { want: true }); this.remerge(); this.save(); }
   forget(skill) { this.journal.setFlat("library", skill, { want: false }); this.remerge(); this.save(); }
 

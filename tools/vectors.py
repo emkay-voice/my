@@ -31,8 +31,14 @@ def make():
     b.set_flat("library", "ovos-skill-jamband", {"want": False, "t": 6})
     order = b.add_order("aaaa", "install", "ovos-skill-exercise-coach")
     a.applied(order["id"])
+    c = journal.Journal(journal.empty("cccc", "Old tablet"))
+    c.add_event("coach", "workout", {"n": 7}, t=500)
+    c.data["seen"] = 600
+    a.set_flat("removed", "cccc", {"t": 700})           # taken off the list: hidden, its event counts
+    b.set_flat("removed", "aaaa", {"t": 5})             # but a wrote after that: still shown
     a.describe({"ovos-skill-coach": {"v": "0.1.0", "id": "coach"}}, {"coach": {"skillMetadata": {"sections": []}}})
-    files = [a.data, b.data]
+    a.data["seen"], b.data["seen"] = 800, 900
+    files = [a.data, b.data, c.data]
     view = journal.merge(files)
     out = {"secret": SECRET, "group": crypto.group_id(SECRET),
            "sealed": [base64.b64encode(crypto.seal(SECRET, json.dumps(f, ensure_ascii=False).encode())).decode()
