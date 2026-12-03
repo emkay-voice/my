@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070a">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="All your Emkays as one: their skills, settings and memories. Only in your browser.">
+  <title>My Emkay</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="my.css">
+</head>
+<body>
+  <!-- My Emkay: this browser as one more member of the person's group of
+       devices (ovos-PHAL-plugin-sync). No server: the devices' sealed files
+       are read from, and this page's own written to, the storage the person
+       chose; the code that opens them is kept in this browser only. -->
+  <header class="top">
+    <a class="brand" href="./">
+      <svg class="eyes" viewBox="0 0 512 300" aria-hidden="true"><g fill="none" stroke-width="30" stroke-linecap="round"><circle cx="166" cy="150" r="56" stroke="#555"/><path d="M110 150a56 56 0 0 1 112 0" stroke="#fff"/><circle cx="346" cy="150" r="56" stroke="#555"/><path d="M290 150a56 56 0 0 1 112 0" stroke="#fff"/></g></svg>
+      <span data-t="title">My Emkay</span>
+    </a>
+    <label class="lang"><span class="sr" data-t="lang">Language</span><select id="lang"></select></label>
+    <a class="open-emkay" href="https://app.emkay.ai/" data-t="open_emkay">Open Emkay</a>
+  </header>
+
+  <main>
+    <p class="tagline" data-t="tagline"></p>
+
+    <!-- not logged in: a code, or a new group -->
+    <section id="out" hidden>
+      <div class="card big">
+        <h2 data-t="login.title"></h2>
+        <p data-t="login.intro"></p>
+        <form id="login" class="row">
+          <input id="code" type="password" autocomplete="off" spellcheck="false" data-t-placeholder="login.code">
+          <button class="btn primary" data-t="login.button"></button>
+        </form>
+        <p class="hint" data-t="login.kept"></p>
+        <p class="error" id="login-error" hidden></p>
+      </div>
+      <details class="card">
+        <summary data-t="start.title"></summary>
+        <p data-t="start.intro"></p>
+        <form id="start" class="stack">
+          <input id="repo" autocomplete="off" spellcheck="false" data-t-placeholder="start.repo" required>
+          <input id="token" type="password" autocomplete="off" data-t-placeholder="start.token" required>
+          <button class="btn primary" data-t="start.button"></button>
+        </form>
+      </details>
+    </section>
+
+    <!-- logged in -->
+    <section id="in" hidden>
+      <div class="bar">
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="devices" data-t="tab.devices"></button>
+          <button role="tab" data-tab="skills" data-t="tab.skills"></button>
+          <button role="tab" data-tab="store" data-t="tab.store"></button>
+        </nav>
+        <span id="synced" class="muted"></span>
+        <button id="sync" class="btn" data-t="sync.now"></button>
+      </div>
+      <p class="error" id="problem" hidden></p>
+      <div id="view"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-t="footer"></p>
+    <button id="logout" class="link" data-t="logout" hidden></button>
+  </footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

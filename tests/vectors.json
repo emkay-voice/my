@@ -1,0 +1,38 @@
+{
+ "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+ "group": "3ab12d8265a413eb",
+ "sealed": [
+  "AZggciJdvPJIdjSaEKGBawsFCR+ZaD65tKwAfQV7/Yu6mNpgWh/RIldPV1XAhelldULvEI44m+FLSMbxktJppgHLLNpv8nBDgRATXZuBIX/vfR/i5DqXuQCzt2s3rcB4z45G62OWnl6f03hkzE97OiygkSNGgGWQG2mYRpbUhCwtwLpsvr8X4uZdOAJVaP8Mb97L+2JopGL1piHqNx51CXEJ6JziTPQ1pwDJHfBB0bZf+9VJiocmh5b9QeLPJI6BBAQv8Cag5wO0soLM+5HD36T9vEDD8RYe5MA95KkjK9OQDSm9oU3Y55Ch4j46fThSxvKj3b/BsQnhvXk4yybpb5b6Jdr/EYbmj5slL8oO0cLXnMACghH091D2bf+gsQICcC+MYIMLRMS0bKl6Adqx6PYvjWdHdJQPdOngG0J/edElqceSeG63/Un0vkGa99rKV2vBIphQo7GU6I0uqZXLKvprjIQjOCxxGLH3hPc9sMeetprUwAafaVk8q2ApoiYiEBJcsdq2BHmoFiHWRaM45XUciy7gVDU0xurVF1QbnfADY12Gkug7MPDDTphnvp9jvIyDgdCa3KU43Fo0vEUhRmFrsGgEauxMlJ+AKHn4zWmUTzDAQRhTYvNqqEYcwSYLUScljwp/RDuIoaF2ds4IWSo+0xCipO+XD7HU327Btn5HQQ3tJe+SIY/h8jaDldOqkc6PoNt9Banoreu5YFUkY/PbVMS6bSZfvBwCJRN2wTdMcEClAJOBHVbK7kN75v4NNLblmAdEit9KkYN6Uf1fH22k1ihQahDt1Fwlfu5pbuQxmO5ZSzQL4uEJtxKsDsBU+r2kg8NyYT0VGH4SyADQBd4Hpz1QIERWusdNZpQ6zQg4+goBlaWffMBirTlO4dDlsT5d4rp7uSiESJhbHaKyfIpGHmSgAnUM+EE6xHFpa2TZFtr/7JGofFArsQs=",
+  "AagBQzK7JVp4faQ4eXBl7Dpol9/0mZ4G/fke5GxyPBkSFyGcymnXFa7UFIWimID6Eez54DVlyvlMmNHgLpZp40fKEokt4TR0TK8DbHSrlOKnPwJ0RgdBlct9bg9r6iIdkxblAilKy5Azs9wW8mvqSbqMQ2E4+8IDsPMQTtXEldBS5ZZXJdJuN1K0tbJzl3kiL8fTjE6tdHEy7hRMJ2lMSRbjm/D15RpbwfigXb5Ks321J3lOpc3zCZXkApP60+cwfwlcJXNJCw4Q/79nPPuGbQJ63l8ppLK86ogq6FwmZGnwTIyh9Noza5lcGzoYSQ7vyWkH0WDg66iY2EsIlOHMNr+b6CXUAg39hxK5W5WANaRFCy96u+yiKPke9OQg/6M/86gMUU1FTfjKoIYjBjR/C7zyMaj5GFv9g9fdsaebhTTyvDRIPMJJENECTNu9kTRwQGbSGBYsXVnFNf4clQXrCxb3niwmsuvQX08Rke51gcVYWo/lbRQt/b8wa9x8L//J0S9YezbFcZHLrtTCQOFh5cshzMSBQTjffjKcrHvGmw7U42G7i+tVGjttYs3KXD3OsB86CxoElZHRmx3vp3xQLRDCBZ9uEP+FzUlMlm/4l58z2z1yUZDG/HXJtodSsy2mACBe2MTJw59PD+HTxKB6QzPb7kSgOkqEBgKHZtbwxy4nEu7+eliXPxHuPKD7U+mNg0tGKxZ6S9YRS9JQwDK42mzqyqKPYpdx30GlqTLP01hTUk5YBXE="
+ ],
+ "expect": {
+  "events": [
+   "aaaa:1",
+   "aaaa:2",
+   "aaaa:3",
+   "bbbb:1"
+  ],
+  "settings": {
+   "coach": {
+    "music": "reggae",
+    "same": "b"
+   }
+  },
+  "library": {
+   "ovos-skill-jamband": false
+  },
+  "applied": [
+   "bbbb:2"
+  ],
+  "devices": [
+   [
+    "Bedroom",
+    1
+   ],
+   [
+    "Work PC",
+    0
+   ]
+  ]
+ }
+}

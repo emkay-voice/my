@@ -1,0 +1,332 @@
+// My Emkay: the person's Emkays as one - their devices, the skills on each,
+// the person's library of skills, and the skills' settings. Changes are
+// written as this page's own file (orders, the library, settings); each
+// device takes them the next time it syncs. The devices are synced, not
+// connected: nothing here reaches a device directly.
+
+import { Group, readCode } from "./group.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const STORE = "https://store.emkay.ai/data/skills.json";
+const FACE = `<svg class="face" viewBox="0 0 512 300" aria-hidden="true"><g fill="none" stroke-width="30" stroke-linecap="round"><circle cx="166" cy="150" r="56" stroke="#555"/><path d="M110 150a56 56 0 0 1 112 0" stroke="#fff"/><circle cx="346" cy="150" r="56" stroke="#555"/><path d="M290 150a56 56 0 0 1 112 0" stroke="#fff"/></g></svg>`;
+
+const texts = await fetch("texts.json").then((r) => r.json());
+let lang = pickLang();
+let group = Group.load();
+let tab = "devices", device = null, store = null, query = "";
+const open = new Set();   // settings left open: a sync that draws the page again keeps them so
+
+// ------------------------------------------------------------ language
+function pickLang() {
+  const saved = localStorage.getItem("my-emkay-lang");
+  if (saved && texts[saved]) return saved;
+  for (const want of navigator.languages || [navigator.language]) {
+    const w = want.toLowerCase();
+    const hit = Object.keys(texts).find((l) => l === w) || Object.keys(texts).find((l) => l.split("-")[0] === w.split("-")[0]);
+    if (hit) return hit;
+  }
+  return "en-us";
+}
+const t = (key, vals = {}) => (texts[lang][key] ?? texts["en-us"][key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "");
+
+function translate() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll("[data-t-placeholder]")) el.placeholder = t(el.dataset.tPlaceholder);
+  // each language by its own name, as the store does
+  $("lang").innerHTML = Object.keys(texts).map((l) => {
+    const own = new Intl.DisplayNames([l], { type: "language" }).of(l) || l;
+    return `<option value="${l}" ${l === lang ? "selected" : ""}>${esc(own.charAt(0).toUpperCase() + own.slice(1))}</option>`;
+  }).join("");
+}
+$("lang").onchange = (e) => { lang = e.target.value; localStorage.setItem("my-emkay-lang", lang); translate(); render(); };
+
+function when(seconds) {
+  const ago = Math.max(0, Date.now() / 1000 - seconds);
+  if (ago < 60) return t("when.now");
+  if (ago < 3600) return t("when.min", { n: Math.round(ago / 60) });
+  if (ago < 86400) return t("when.hour", { n: Math.round(ago / 3600) });
+  return t("when.day", { n: Math.round(ago / 86400) });
+}
+
+// ------------------------------------------------------------ the store's names
+async function loadStore() {
+  if (store) return store;
+  try {
+    const list = await fetch(STORE).then((r) => r.json());
+    // the skills the store says work on an Emkay or on Emkay Home
+    const works = (s) => Object.values(s.status_by_where || {}).some((v) => v === "works" || v === "builtin");
+    store = Object.fromEntries(list.filter((s) => s.kind === "skill").map((s) => [s.package, { ...s, offered: works(s) }]));
+  } catch { store = {}; }
+  return store;
+}
+function skillName(pkg) {
+  const s = store?.[pkg];
+  const tx = s?.texts?.[lang] || s?.texts?.[lang.split("-")[0]] || s?.texts?.["en-us"];
+  return tx?.name || pkg.replace(/^ovos-skill-/, "").replace(/-/g, " ");
+}
+function icon(pkg) {
+  const s = store?.[pkg];
+  return s?.icon ? `<span class="icon"><img src="${esc(s.icon)}" alt="" loading="lazy"></span>`
+    : `<span class="icon">${esc(skillName(pkg).charAt(0).toUpperCase())}</span>`;
+}
+
+// ------------------------------------------------------------ logged out
+async function enter(make) {
+  $("login-error").hidden = true;
+  try {
+    group = await make();
+    history.replaceState(null, "", location.pathname);
+    started();
+  } catch (e) {
+    $("login-error").textContent = t("storage.error", { error: e.message });
+    $("login-error").hidden = false;
+  }
+}
+$("login").onsubmit = (e) => {
+  e.preventDefault();
+  const found = readCode($("code").value);
+  if (!found) { $("login-error").textContent = t("login.bad"); $("login-error").hidden = false; return; }
+  enter(() => Group.join(found.secret, found.storage, t("title")));
+};
+$("start").onsubmit = (e) => {
+  e.preventDefault();
+  enter(() => Group.start({ type: "github", repo: $("repo").value, token: $("token").value }, t("title")));
+};
+$("logout").onclick = () => {
+  if (!confirm(t("logout.sure"))) return;
+  Group.forget();
+  group = null;
+  render();
+};
+
+// ------------------------------------------------------------ logged in
+for (const b of document.querySelectorAll("[data-tab]")) {
+  b.onclick = () => { tab = b.dataset.tab; device = null; render(); };
+}
+$("sync").onclick = () => refresh();
+
+let busy = false;
+async function refresh() {
+  if (!group || busy) return;
+  busy = true;
+  $("sync").disabled = true;
+  try { await group.sync(); } finally { busy = false; $("sync").disabled = false; }
+  // not while a setting is being changed: drawing the page again would lose it
+  if (!document.activeElement?.closest("[data-settings]")) render();
+}
+let soon = null;
+function changed() {   // write this page's file a moment after a change
+  render();
+  clearTimeout(soon);
+  soon = setTimeout(refresh, 1200);
+}
+
+function render() {
+  $("out").hidden = !!group;
+  $("in").hidden = !group;
+  $("logout").hidden = !group;
+  if (!group) return;
+  $("synced").textContent = group.last ? t("sync.last", { when: when(group.last) }) : "";
+  $("problem").hidden = !group.problem;
+  $("problem").textContent = t("storage.error", { error: group.problem });
+  for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  const view = $("view");
+  if (tab === "devices") view.innerHTML = device ? deviceView() : devicesView();
+  else if (tab === "skills") view.innerHTML = skillsView();
+  else view.innerHTML = storeView();
+  wire(view);
+}
+
+const away = (d) => Date.now() / 1000 - d.seen > 3600;
+
+function devicesView() {
+  const devices = group.devices();
+  const cards = devices.map((d) => `
+    <button class="device ${away(d) ? "away" : ""}" data-device="${esc(d.device)}">
+      ${FACE}
+      <h3>${esc(d.name)}</h3>
+      <span class="muted"><span class="dot"></span>${esc(d.seen ? t("device.seen", { when: when(d.seen) }) : t("device.never"))}</span>
+      <span class="muted">${esc(t("device.skills", { n: d.skills }))}</span>
+    </button>`).join("");
+  return `<div class="grid">${cards}</div>
+    ${devices.length ? "" : `<p class="muted">${esc(t("devices.none"))}</p>`}
+    <div class="card" style="margin-top:18px">
+      <h2>${esc(t("add.title"))}</h2>
+      <p>${esc(t("add.intro"))}</p>
+      <div class="qr" id="qr"><button class="btn" data-act="show-code">${esc(t("add.show"))}</button></div>
+      <p class="hint">${esc(t("add.warn"))}</p>
+    </div>`;
+}
+
+function pendingFor(dev, skill) {
+  return group.waiting(dev).filter((o) => o.skill === skill).pop();
+}
+
+function deviceView() {
+  const d = group.devices().find((x) => x.device === device);
+  if (!d) { device = null; return devicesView(); }
+  const meta = group.view.meta[d.device] || {};
+  const installed = Object.keys(d.here).sort((a, b) => skillName(a).localeCompare(skillName(b)));
+  const rows = installed.map((pkg) => {
+    const p = pendingFor(d.device, pkg);
+    const form = meta[d.here[pkg].id] ? settingsForm(d.here[pkg].id, meta[d.here[pkg].id]) : "";
+    return `<div class="item">${icon(pkg)}<div class="name">${esc(skillName(pkg))}<small>${esc(pkg)} ${esc(d.here[pkg].v || "")}</small>
+        ${p ? `<span class="pending-note">${esc(t("device.pending"))}</span>` : ""}${form}</div>
+      ${p ? "" : `<button class="btn small bad" data-act="uninstall" data-skill="${esc(pkg)}">${esc(t("device.uninstall"))}</button>`}</div>`;
+  }).join("");
+  const missing = group.library().filter((s) => !(s in d.here)).map((pkg) => {
+    const p = pendingFor(d.device, pkg);
+    return `<div class="item">${icon(pkg)}<div class="name">${esc(skillName(pkg))}<small>${esc(pkg)}</small>
+        ${p ? `<span class="pending-note">${esc(t("device.pending"))}</span>` : ""}</div>
+      ${p ? "" : `<button class="btn small primary" data-act="install" data-skill="${esc(pkg)}">${esc(t("device.install"))}</button>`}</div>`;
+  }).join("");
+  return `<button class="link" data-act="back">← ${esc(t("device.back"))}</button>
+    <h2 style="margin-top:12px">${esc(d.name)}</h2>
+    <p class="muted">${esc(d.seen ? t("device.seen", { when: when(d.seen) }) : t("device.never"))}</p>
+    ${missing ? `<div class="section-title">${esc(t("device.from_library"))}</div><div class="list">${missing}</div>` : ""}
+    <div class="section-title">${esc(t("device.installed"))}</div><div class="list">${rows}</div>`;
+}
+
+// a skill's settings, from its settingsmeta (the OVOS format), with the
+// values the devices share
+function settingsForm(skillId, meta) {
+  const sections = meta?.skillMetadata?.sections || [];
+  const fields = sections.flatMap((s) => s.fields || []).filter((f) => f.name && f.type !== "label");
+  if (!fields.length) return "";
+  const inputs = fields.map((f) => {
+    const value = group.setting(skillId, f.name) ?? f.value ?? "";
+    const label = esc(f.label || f.name);
+    const name = `data-key="${esc(f.name)}"`;
+    if (f.type === "checkbox") {
+      const on = value === true || value === "true";
+      return `<label class="check"><input type="checkbox" ${name} ${on ? "checked" : ""} data-string="${typeof f.value === "string"}"> ${label}</label>`;
+    }
+    if (f.type === "select") {
+      const opts = String(f.options || "").split(";").filter(Boolean).map((o) => { const [l, v] = o.split("|"); return [l, v ?? l]; });
+      return `<label>${label}<select ${name}>${opts.map(([l, v]) => `<option value="${esc(v)}" ${String(value) === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+    }
+    const type = f.type === "number" ? "number" : f.type === "password" ? "password" : "text";
+    return `<label>${label}<input type="${type}" ${name} value="${esc(value)}"></label>`;
+  }).join("");
+  return `<details data-open="${esc(skillId)}" ${open.has(skillId) ? "open" : ""}><summary class="muted">${esc(t("device.settings"))}</summary>
+    <form class="form" data-settings="${esc(skillId)}">${inputs}
+    <div><button class="btn small primary">${esc(t("settings.save"))}</button> <span class="hint" hidden>${esc(t("settings.saved"))}</span></div></form></details>`;
+}
+
+function skillsView() {
+  const lib = group.library();
+  if (!lib.length) return `<p class="muted">${esc(t("skills.none"))}</p>`;
+  const devices = group.devices();
+  return `<div class="list">${lib.map((pkg) => {
+    const chips = devices.map((d) => {
+      const p = pendingFor(d.device, pkg);
+      const on = p ? p.do === "install" : pkg in d.here;
+      return `<button class="chip ${p ? "pending" : ""}" aria-pressed="${on}" data-act="toggle" data-skill="${esc(pkg)}" data-device="${esc(d.device)}" title="${esc(p ? t("device.pending") : "")}">${esc(d.name)}</button>`;
+    }).join("");
+    return `<div class="item">${icon(pkg)}<div class="name">${esc(skillName(pkg))}<small>${esc(pkg)}</small></div>
+      <div class="chips">${chips}</div>
+      <button class="link" data-act="forget" data-skill="${esc(pkg)}">${esc(t("skills.forget"))}</button></div>`;
+  }).join("")}</div>`;
+}
+
+function storeView() {
+  if (!store) { loadStore().then(render); return `<p class="muted">…</p>`; }
+  const lib = new Set(group.library());
+  const q = query.toLowerCase();
+  const hits = Object.values(store).filter((s) => s.offered).filter((s) => !q || (skillName(s.package) + " " + s.package + " " +
+    (s.texts?.[lang]?.description || s.texts?.["en-us"]?.description || "")).toLowerCase().includes(q)).slice(0, 60);
+  return `<input class="search" id="q" type="search" value="${esc(query)}" placeholder="${esc(t("store.search"))}">
+    <div class="list">${hits.map((s) => {
+      const desc = s.texts?.[lang]?.description || s.texts?.["en-us"]?.description || "";
+      return `<div class="item">${icon(s.package)}<div class="name">${esc(skillName(s.package))}<small>${esc(desc)}</small></div>
+        ${lib.has(s.package) ? `<span class="muted">${esc(t("store.added"))}</span>`
+          : `<button class="btn small primary" data-act="add" data-skill="${esc(s.package)}">${esc(t("store.add"))}</button>`}</div>`;
+    }).join("")}</div>`;
+}
+
+function wire(view) {
+  for (const b of view.querySelectorAll("[data-device]:not([data-act])")) b.onclick = () => { device = b.dataset.device; render(); };
+  for (const el of view.querySelectorAll("[data-act]")) {
+    el.onclick = async () => {
+      const skill = el.dataset.skill;
+      switch (el.dataset.act) {
+        case "back": device = null; render(); break;
+        case "install": group.order(device, "install", skill); changed(); break;
+        case "uninstall": group.order(device, "uninstall", skill); changed(); break;
+        case "toggle": {
+          const d = group.devices().find((x) => x.device === el.dataset.device);
+          const p = pendingFor(d.device, skill);
+          const on = p ? p.do === "install" : skill in d.here;
+          group.order(d.device, on ? "uninstall" : "install", skill);
+          changed();
+          break;
+        }
+        case "forget":
+          if (confirm(t("skills.forget.sure", { skill: skillName(skill) }))) { group.forget(skill); changed(); }
+          break;
+        case "add": group.addToLibrary(skill); changed(); break;
+        case "show-code": showCode(); break;
+      }
+    };
+  }
+  for (const d of view.querySelectorAll("[data-open]")) {
+    d.ontoggle = () => { d.open ? open.add(d.dataset.open) : open.delete(d.dataset.open); };
+  }
+  for (const form of view.querySelectorAll("[data-settings]")) {
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      for (const input of form.querySelectorAll("[data-key]")) {
+        let v = input.type === "checkbox" ? input.checked : input.type === "number" ? Number(input.value) : input.value;
+        if (input.type === "checkbox" && input.dataset.string === "true") v = String(v);
+        if (group.setting(form.dataset.settings, input.dataset.key) !== v) group.setSetting(form.dataset.settings, input.dataset.key, v);
+      }
+      form.querySelector(".hint").hidden = false;
+      clearTimeout(soon);
+      soon = setTimeout(refresh, 1200);
+    };
+  }
+  const q = view.querySelector("#q");
+  if (q) q.oninput = () => { query = q.value; const at = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(at, at); };
+}
+
+async function showCode() {
+  if (!window.qrcode) {
+    await new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = "vendor/qrcode/qrcode.js"; s.onload = ok; s.onerror = fail;
+      document.head.appendChild(s);
+    });
+  }
+  const code = group.code();
+  const qr = window.qrcode(0, "M");
+  window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
+  qr.addData(code, "Byte");
+  qr.make();
+  const n = qr.getModuleCount(), quiet = 4, cell = Math.max(3, Math.floor(260 / (n + 2 * quiet)));
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = (n + 2 * quiet) * cell;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "#000";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) ctx.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
+  const copy = document.createElement("button");
+  copy.className = "btn small";
+  copy.textContent = t("add.copy");
+  copy.onclick = () => navigator.clipboard.writeText(code).then(() => { copy.textContent = t("add.copied"); });
+  $("qr").replaceChildren(canvas, copy);
+}
+
+// ------------------------------------------------------------ start
+translate();
+const fromLink = readCode(location.hash);       // my.emkay.ai/#join=<code>: the code never left this browser
+if (fromLink && !group) await enter(() => Group.join(fromLink.secret, fromLink.storage, t("title")));
+else if (location.hash.includes("join=")) history.replaceState(null, "", location.pathname);
+render();
+if (group) started();
+
+function started() {
+  loadStore().then(render);
+  refresh();
+  started.timer ??= setInterval(() => { if (group && document.visibilityState === "visible") refresh(); }, 30000);
+}
