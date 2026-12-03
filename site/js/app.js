@@ -67,7 +67,13 @@ async function loadStore() {
 function skillName(pkg) {
   const s = store?.[pkg];
   const tx = s?.texts?.[lang] || s?.texts?.[lang.split("-")[0]] || s?.texts?.["en-us"];
-  return tx?.name || pkg.replace(/^ovos-skill-/, "").replace(/-/g, " ");
+  // one made in Emkay Blocks is in no store: its own title came with it
+  return tx?.name || group?.view.library[pkg]?.title || pkg.replace(/^ovos-skill-/, "").replace(/-/g, " ");
+}
+/** Where a skill of the library comes from, when it isn't the store or PyPI. */
+function origin(pkg) {
+  const e = group?.view.library[pkg] || {};
+  return e.package ? t("skills.made") : e.source ? e.source.replace(/^git\+https:\/\//, "") : pkg;
 }
 function icon(pkg) {
   const s = store?.[pkg];
@@ -149,11 +155,95 @@ function changed() {   // write this page's file a moment after a change
   soon = setTimeout(refresh, 1200);
 }
 
+// ------------------------------------------------------------ Install on… (emkay-voice/my#1)
+// Emkay Blocks opens this page in a sheet (#install&embed) and hands over the
+// skill it made – its wheel – with postMessage; Emkay Code opens it in a tab
+// with the skill's GitHub repository (#install=github:owner/repo[@ref]&skill=
+// <pip name>, which VS Code may hand on percent-encoded). The person ticks
+// their Emkays here; the wheel is sealed where the devices meet, and each
+// Emkay installs it the next time it syncs. Nothing is installed without the
+// Install button, and the page says where the skill came from.
+const HASH = new URLSearchParams((() => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } })());
+const EMBED = HASH.has("embed");
+const PIP = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+const REPO = /^github:([A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}(@[A-Za-z0-9._/-]{1,200})?)$/;
+const canonical = (n) => String(n).replace(/[-_.]+/g, "-").toLowerCase();
+const pretty = (pkg) => pkg.replace(/^ovos-skill-/, "").replace(/-/g, " ");
+let offer = null;   // {skill, title, from, source? | wheel?: {name, bytes}, reply?}
+const repo = REPO.exec(HASH.get("install") || "");
+if (repo && PIP.test(HASH.get("skill") || "")) {
+  offer = { skill: HASH.get("skill"), title: pretty(HASH.get("skill")), from: `Emkay Code · ${repo[1]}`,
+            source: `git+https://github.com/${repo[1]}` };
+}
+if (EMBED) document.body.classList.add("embed");
+const fromName = (o) => (o === "https://blocks.emkay.ai" ? "Emkay Blocks" : o === "https://dev.emkay.ai" ? "Emkay Dev" : new URL(o).host);
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || d.myEmkay !== 1 || d.op !== "install" || !PIP.test(String(d.skill || ""))) return;
+  const wheel = d.wheel && /^([A-Za-z0-9_.]+)-[A-Za-z0-9_.+!]+-py3-none-any\.whl$/.exec(d.wheel.name || "");
+  if (!wheel || canonical(wheel[1]) !== canonical(d.skill) || !(d.wheel.bytes instanceof Uint8Array)) return;
+  offer = { skill: d.skill, title: String(d.title || d.skill).slice(0, 80), from: fromName(e.origin), wheel: d.wheel,
+            reply: (m) => e.source?.postMessage({ myEmkay: 1, ...m }, e.origin) };
+  render();
+});
+if (EMBED && parent !== window) parent.postMessage({ myEmkay: 1, op: "ready" }, "*");
+
+function installView() {
+  if (offer.done) {
+    return `<div class="card big install"><h2>${esc(t("install.title", { title: offer.title }))}</h2>
+      <p>${esc(t("install.done", { names: offer.done }))}</p><p class="hint">${esc(t("install.library"))}</p>
+      ${EMBED ? "" : `<button class="btn" data-act="install-close">${esc(t("install.open"))}</button>`}</div>`;
+  }
+  const devices = group.devices();
+  offer.picked ??= new Set();   // kept when a sync draws the page again
+  const rows = devices.map((d) => `<label class="item pick ${away(d) ? "away" : ""}"><input type="checkbox" data-pick="${esc(d.device)}" ${offer.picked.has(d.device) ? "checked" : ""}>
+      <div class="name">${esc(d.name)}<small><span class="dot"></span>${esc(d.seen ? t("device.seen", { when: when(d.seen) }) : t("device.never"))}</small></div></label>`).join("");
+  return `<div class="card big install">
+    <h2>${esc(t("install.title", { title: offer.title }))}</h2>
+    <p class="muted">${esc(t("install.from", { where: offer.from }))}</p>
+    ${devices.length ? `<p>${esc(t("install.which"))}</p><div class="list">${rows}</div>` : `<p>${esc(t("install.nodevices"))}</p>`}
+    <div class="row actions"><button class="btn primary" data-act="do-install" ${devices.length ? "" : "disabled"}>${esc(t("install.button"))}</button>
+      <button class="link" data-act="install-cancel">${esc(t("install.cancel"))}</button></div>
+    <p class="hint" id="install-status"></p></div>`;
+}
+
+async function doInstall(button) {
+  const status = $("install-status");
+  const picked = [...offer.picked];
+  if (!picked.length) { status.textContent = t("install.none"); return; }
+  button.disabled = true;
+  try {
+    status.textContent = t("install.sending");
+    const how = { title: offer.title, ...(offer.source ? { source: offer.source }
+      : { package: await group.putPackage(offer.wheel.name, offer.wheel.bytes) }) };
+    for (const d of picked) group.order(d, "install", offer.skill, how);
+    await group.sync();   // written now, so the devices see it at their next look
+    if (group.problem) throw new Error(group.problem);
+    const names = group.devices().filter((d) => picked.includes(d.device)).map((d) => d.name);
+    offer.done = new Intl.ListFormat(lang, { type: "conjunction" }).format(names);
+    offer.reply?.({ op: "done", devices: names });
+    render();
+  } catch (e) {
+    status.textContent = t("install.failed", { error: e.message });
+    button.disabled = false;
+  }
+}
+
 function render() {
   $("out").hidden = !!group;
   $("in").hidden = !group;
-  $("logout").hidden = !group;
+  $("logout").hidden = !group || EMBED;
+  $("install-for").hidden = !offer || !!group;
+  if (offer && !group) $("install-for").textContent = t("install.login", { title: offer.title });
   if (!group) return;
+  if (offer) {
+    $("in").querySelector(".bar").hidden = true;
+    $("problem").hidden = true;
+    $("view").innerHTML = installView();
+    wire($("view"));
+    return;
+  }
+  $("in").querySelector(".bar").hidden = false;
   $("synced").textContent = group.last ? t("sync.last", { when: when(group.last) }) : "";
   $("problem").hidden = !group.problem;
   $("problem").textContent = t("storage.error", { error: group.problem });
@@ -204,7 +294,7 @@ function deviceView() {
   }).join("");
   const missing = group.library().filter((s) => !(s in d.here)).map((pkg) => {
     const p = pendingFor(d.device, pkg);
-    return `<div class="item">${icon(pkg)}<div class="name">${esc(skillName(pkg))}<small>${esc(pkg)}</small>
+    return `<div class="item">${icon(pkg)}<div class="name">${esc(skillName(pkg))}<small>${esc(origin(pkg))}</small>
         ${p ? `<span class="pending-note">${esc(t("device.pending"))}</span>` : ""}</div>
       ${p ? "" : `<button class="btn small primary" data-act="install" data-skill="${esc(pkg)}">${esc(t("device.install"))}</button>`}</div>`;
   }).join("");
@@ -252,7 +342,7 @@ function skillsView() {
       const on = p ? p.do === "install" : pkg in d.here;
       return `<button class="chip ${p ? "pending" : ""}" aria-pressed="${on}" data-act="toggle" data-skill="${esc(pkg)}" data-device="${esc(d.device)}" title="${esc(p ? t("device.pending") : "")}">${esc(d.name)}</button>`;
     }).join("");
-    return `<div class="item">${icon(pkg)}<div class="name">${esc(skillName(pkg))}<small>${esc(pkg)}</small></div>
+    return `<div class="item">${icon(pkg)}<div class="name">${esc(skillName(pkg))}<small>${esc(origin(pkg))}</small></div>
       <div class="chips">${chips}</div>
       <button class="link" data-act="forget" data-skill="${esc(pkg)}">${esc(t("skills.forget"))}</button></div>`;
   }).join("")}</div>`;
@@ -298,8 +388,18 @@ function wire(view) {
           break;
         case "add": group.addToLibrary(skill); changed(); break;
         case "show-code": showCode(); break;
+        case "do-install": doInstall(el); break;
+        case "install-cancel": offer.reply?.({ op: "cancel" }); // falls through: back to the page
+        case "install-close":
+          offer = null;
+          history.replaceState(null, "", location.pathname + (EMBED ? "#embed" : ""));
+          render();
+          break;
       }
     };
+  }
+  for (const c of view.querySelectorAll("[data-pick]")) {
+    c.onchange = () => { c.checked ? offer.picked.add(c.dataset.pick) : offer.picked.delete(c.dataset.pick); };
   }
   for (const d of view.querySelectorAll("[data-open]")) {
     d.ontoggle = () => { d.open ? open.add(d.dataset.open) : open.delete(d.dataset.open); };

@@ -31,6 +31,16 @@ and writes its own, in your browser:
   choose which device gets which.
 - **Settings** come from each skill's own settings form (settingsmeta),
   which the devices describe in their files.
+- **Install on…** from [Emkay Blocks](https://blocks.emkay.ai) and
+  [Emkay Code](https://github.com/emkay-voice/code): Blocks opens this page
+  in a sheet (`my.emkay.ai/#install&embed` – the same site, so already logged
+  in) and hands over the skill it made, as a wheel; Code opens it with the
+  skill's GitHub address (`#install=git+https://github.com/…&skill=…&title=…`).
+  You tick your Emkays and press Install: a wheel is sealed where the devices
+  meet (`pkg-<sha256>.sealed`, which no device mistakes for a member's file),
+  and each Emkay installs it the next time it syncs. It goes in your skills
+  too, so it can go on another Emkay later. The page says where the skill
+  came from, and nothing is installed without the button.
 
 The format is the plugin's, and CI checks both ways that they agree: files
 sealed by the plugin open and merge the same here, and a file sealed here
