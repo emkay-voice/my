@@ -54,3 +54,19 @@ test("a code, or a link with the code after #join=", () => {
   assert.equal(readCode(`https://my.emkay.ai/#join=${encodeURIComponent(code)}`).secret, V.secret);
   assert.equal(readCode("hello"), null);
 });
+
+test("an order for a skill made in Emkay Blocks carries its package, and the package is no member's file", async () => {
+  const { PACKAGE } = await import("../site/js/group.js");
+  const page = new Journal(empty("page1", "My Emkay"));
+  const pkg = { file: `pkg-${"a".repeat(64)}.sealed`, wheel: "ovos_skill_good_night-0.1.0+b1-py3-none-any.whl", sha256: "a".repeat(64) };
+  page.addOrder("bedroom", "install", "ovos-skill-good-night", { package: pkg, title: "Good night" });
+  page.addOrder("bedroom", "uninstall", "ovos-skill-other");
+  const view = merge([page.data]);
+  assert.deepEqual(view.orders[0].package, pkg);
+  assert.equal(view.orders[0].title, undefined);           // the title belongs in the library, not the order
+  assert.ok(!("package" in view.orders[1]));
+  assert.ok(PACKAGE.test(pkg.file) && !PACKAGE.test("page1.sealed") && !PACKAGE.test("pkg-x.sealed"));
+  // a wheel is bytes, not JSON: sealed and opened as it is
+  const secret = newSecret(), wheel = crypto.getRandomValues(new Uint8Array(5000));
+  assert.deepEqual(await unseal(secret, await seal(secret, wheel)), wheel);
+});

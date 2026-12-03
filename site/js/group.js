@@ -2,11 +2,13 @@
 // others' as last read, all kept in this browser only (localStorage). There
 // is no account and no server of ours: "logging in" is having the code.
 
-import { groupId, newSecret, sealJSON, unsealJSON, SealError } from "./crypto.js";
+import { groupId, newSecret, seal, sealJSON, unsealJSON, SealError } from "./crypto.js";
 import { Journal, empty, merge } from "./journal.js";
 import { makeStorage, StorageError } from "./storage.js";
 
 export const CODE_PREFIX = "OVOS-SYNC-1:";
+/** A skill's sealed package in the storage (ovos_phal_plugin_sync PACKAGE_FILE). */
+export const PACKAGE = /^pkg-[0-9a-f]{64}\.sealed$/;
 const KEY = "my-emkay";
 const KEEP_DAYS = 400;
 
@@ -83,7 +85,8 @@ export class Group {
       const b = this.backend();
       const files = await b.list();
       for (const [name, tag] of Object.entries(files)) {
-        if (name === own || this.others[name]?.tag === tag) continue;
+        // a skill's package is no member's file (putPackage)
+        if (name === own || this.others[name]?.tag === tag || PACKAGE.test(name)) continue;
         try {
           const data = await unsealJSON(this.secret, await b.read(name));
           if (data?.device && data.device !== this.me) this.others[name] = { tag, data };
@@ -110,11 +113,35 @@ export class Group {
 
   devices() { return this.view.devices.filter((d) => d.kind !== "page"); }
 
-  order(device, what, skill) {
-    this.journal.addOrder(device, what, skill);
-    if (what === "install") this.journal.setFlat("library", skill, { want: true });
+  /**
+   * Install or uninstall a skill on a device, the next time it syncs. One
+   * that isn't on PyPI (made in Emkay Blocks, or from GitHub) brings how to
+   * get it – `how`, or else what the library says about it.
+   */
+  order(device, what, skill, how = null) {
+    const entry = this.view.library[skill] || {};
+    how ??= { source: entry.source, package: entry.package, title: entry.title };
+    this.journal.addOrder(device, what, skill, what === "install" ? how : {});
+    if (what === "install") {
+      this.journal.setFlat("library", skill, { want: true, ...Object.fromEntries(
+        ["source", "package", "title"].filter((k) => how[k]).map((k) => [k, how[k]])) });
+    }
     this.remerge();
     this.save();
+  }
+
+  /**
+   * A skill's wheel (made in Emkay Blocks) put where the devices meet,
+   * sealed like the members' files: pkg-<sha256 of the wheel>.sealed. The
+   * same wheel is put there once. -> {file, wheel, sha256} for an order.
+   */
+  async putPackage(wheel, bytes) {
+    this._folder ??= await groupId(this.secret);
+    const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const file = `pkg-${sha}.sealed`;
+    const b = this.backend();
+    if (!(file in await b.list())) await b.write(file, await seal(this.secret, bytes));
+    return { file, wheel, sha256: sha };
   }
 
   /** Orders for a device that it has not carried out yet. */

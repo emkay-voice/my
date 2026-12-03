@@ -22,8 +22,10 @@ export class Journal {
   }
   get device() { return this.data.device; }
   nextId() { this.data.seq += 1; return `${this.device}:${this.data.seq}`; }
-  addOrder(to, what, skill) {
-    const order = { id: this.nextId(), t: now(), to, do: what, skill };
+  /** how: {source} (a GitHub address) or {package: {file, wheel, sha256}}, for a skill not on PyPI. */
+  addOrder(to, what, skill, how = {}) {
+    const order = { id: this.nextId(), t: now(), to, do: what, skill,
+      ...(how.source ? { source: how.source } : {}), ...(how.package ? { package: how.package } : {}) };
     this.data.orders.push(order);
     this.dirty = true;
     return order;

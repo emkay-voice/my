@@ -95,3 +95,12 @@ footer { max-width: 1000px; margin: 0 auto; padding: 10px 16px 40px; color: var(
 @media (max-width: 560px) { .open-emkay { display: none; } .row { flex-direction: column; } }
 #scan { margin-top: 10px; }
 #scanner { display: block; width: 100%; max-width: 360px; border-radius: 14px; margin-top: 12px; background: #000; }
+
+/* Install on… (emkay-voice/my#1): in Emkay Blocks' sheet, only the choosing */
+.embed .top, .embed footer, .embed .tagline { display: none; }
+.embed main { padding: 6px 4px 10px; }
+.install .list { margin: 8px 0 14px; }
+.install .pick { cursor: pointer; }
+.install .pick input { width: 20px; height: 20px; accent-color: var(--accent); }
+.install .actions { align-items: center; }
+.install-for { color: var(--fg); font-weight: 600; }
