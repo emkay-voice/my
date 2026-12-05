@@ -22,7 +22,8 @@ function pickLang() {
   const saved = localStorage.getItem("my-emkay-lang");
   if (saved && texts[saved]) return saved;
   for (const want of navigator.languages || [navigator.language]) {
-    const w = want.toLowerCase();
+    // Norwegian as "no" or "nn" reads the Bokmål texts
+    const w = want.toLowerCase().replace(/^(no|nn)(?=-|$)/, "nb");
     const hit = Object.keys(texts).find((l) => l === w) || Object.keys(texts).find((l) => l.split("-")[0] === w.split("-")[0]);
     if (hit) return hit;
   }
