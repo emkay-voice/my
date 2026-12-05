@@ -1,5 +1,8 @@
 # My Emkay – my.emkay.ai
 
+> **Concept** – an idea being tried out: built, but not yet used day to day.
+> It may change a lot, or be dropped. Not in the Emkay store yet.
+
 All your Emkays as one: the work PC, the living room, the old tablet in the
 bedroom – their skills, their settings, what they remember. A page in your
 browser, with no account and no server of ours.
