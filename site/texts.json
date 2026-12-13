@@ -75,12 +75,7 @@
   "install.open": "Open My Emkay",
   "install.failed": "It didn't go: {error}",
   "install.login": "Log in to install {title} on your Emkays.",
-  "skills.made": "Made in Emkay Blocks",
-  "add.like": "Set it up like",
-  "add.like.none": "Nothing – Emkay's defaults",
-  "add.like.mine": "Your Emkays",
-  "add.like.device": "{name}, as it is now",
-  "add.like.ready": "Ready-made (emkay.ai)"
+  "skills.made": "Made in Emkay Blocks"
  },
  "da-dk": {
   "title": "My Emkay",
@@ -158,12 +153,7 @@
   "install.open": "Åbn My Emkay",
   "install.failed": "Det gik ikke: {error}",
   "install.login": "Log ind for at installere {title} på dine Emkays.",
-  "skills.made": "Lavet i Emkay Blocks",
-  "add.like": "Sæt den op som",
-  "add.like.none": "Ingenting – Emkays standard",
-  "add.like.mine": "Dine Emkays",
-  "add.like.device": "{name}, som den er nu",
-  "add.like.ready": "Færdige (emkay.ai)"
+  "skills.made": "Lavet i Emkay Blocks"
  },
  "de-de": {
   "title": "My Emkay",
@@ -241,12 +231,7 @@
   "install.open": "My Emkay öffnen",
   "install.failed": "Das hat nicht geklappt: {error}",
   "install.login": "Melde dich an, um {title} auf deinen Emkays zu installieren.",
-  "skills.made": "Mit Emkay Blocks gemacht",
-  "add.like": "Einrichten wie",
-  "add.like.none": "Nichts – Emkays Standard",
-  "add.like.mine": "Deine Emkays",
-  "add.like.device": "{name}, wie es jetzt ist",
-  "add.like.ready": "Fertige (emkay.ai)"
+  "skills.made": "Mit Emkay Blocks gemacht"
  },
  "fr-fr": {
   "title": "My Emkay",
@@ -324,12 +309,7 @@
   "install.open": "Ouvrir My Emkay",
   "install.failed": "Ça n'a pas marché : {error}",
   "install.login": "Connecte-toi pour installer {title} sur tes Emkays.",
-  "skills.made": "Faite avec Emkay Blocks",
-  "add.like": "Le régler comme",
-  "add.like.none": "Rien – les réglages d'Emkay",
-  "add.like.mine": "Tes Emkay",
-  "add.like.device": "{name}, tel qu'il est",
-  "add.like.ready": "Tout prêts (emkay.ai)"
+  "skills.made": "Faite avec Emkay Blocks"
  },
  "es-es": {
   "title": "My Emkay",
@@ -407,12 +387,7 @@
   "install.open": "Abrir My Emkay",
   "install.failed": "No ha funcionado: {error}",
   "install.login": "Inicia sesión para instalar {title} en tus Emkays.",
-  "skills.made": "Hecha con Emkay Blocks",
-  "add.like": "Configurarlo como",
-  "add.like.none": "Nada – lo de serie de Emkay",
-  "add.like.mine": "Tus Emkays",
-  "add.like.device": "{name}, como está ahora",
-  "add.like.ready": "Listos (emkay.ai)"
+  "skills.made": "Hecha con Emkay Blocks"
  },
  "it-it": {
   "title": "My Emkay",
@@ -490,12 +465,7 @@
   "install.open": "Apri My Emkay",
   "install.failed": "Non è andata: {error}",
   "install.login": "Accedi per installare {title} sui tuoi Emkay.",
-  "skills.made": "Fatta con Emkay Blocks",
-  "add.like": "Impostalo come",
-  "add.like.none": "Niente – le impostazioni di Emkay",
-  "add.like.mine": "I tuoi Emkay",
-  "add.like.device": "{name}, com'è ora",
-  "add.like.ready": "Pronti (emkay.ai)"
+  "skills.made": "Fatta con Emkay Blocks"
  },
  "nl-nl": {
   "title": "My Emkay",
@@ -573,12 +543,7 @@
   "install.open": "My Emkay openen",
   "install.failed": "Dat lukte niet: {error}",
   "install.login": "Log in om {title} op je Emkays te installeren.",
-  "skills.made": "Gemaakt met Emkay Blocks",
-  "add.like": "Stel hem in zoals",
-  "add.like.none": "Niets – Emkays standaard",
-  "add.like.mine": "Jouw Emkays",
-  "add.like.device": "{name}, zoals hij nu is",
-  "add.like.ready": "Kant-en-klaar (emkay.ai)"
+  "skills.made": "Gemaakt met Emkay Blocks"
  },
  "pt-pt": {
   "title": "My Emkay",
@@ -656,12 +621,7 @@
   "install.open": "Abrir My Emkay",
   "install.failed": "Não correu bem: {error}",
   "install.login": "Inicia sessão para instalar {title} nos teus Emkays.",
-  "skills.made": "Feita com Emkay Blocks",
-  "add.like": "Configurá-lo como",
-  "add.like.none": "Nada – o padrão do Emkay",
-  "add.like.mine": "Os teus Emkays",
-  "add.like.device": "{name}, como está agora",
-  "add.like.ready": "Prontos (emkay.ai)"
+  "skills.made": "Feita com Emkay Blocks"
  },
  "pt-br": {
   "title": "My Emkay",
@@ -739,12 +699,7 @@
   "install.open": "Abrir My Emkay",
   "install.failed": "Não deu certo: {error}",
   "install.login": "Entre para instalar {title} nos seus Emkays.",
-  "skills.made": "Feita no Emkay Blocks",
-  "add.like": "Configurar como",
-  "add.like.none": "Nada – o padrão do Emkay",
-  "add.like.mine": "Seus Emkays",
-  "add.like.device": "{name}, como está agora",
-  "add.like.ready": "Prontos (emkay.ai)"
+  "skills.made": "Feita no Emkay Blocks"
  },
  "ca-es": {
   "title": "My Emkay",
@@ -822,12 +777,7 @@
   "install.open": "Obre My Emkay",
   "install.failed": "No ha anat bé: {error}",
   "install.login": "Inicia la sessió per instal·lar {title} als teus Emkays.",
-  "skills.made": "Feta amb Emkay Blocks",
-  "add.like": "Configura'l com",
-  "add.like.none": "Res – el de sèrie d'Emkay",
-  "add.like.mine": "Els teus Emkays",
-  "add.like.device": "{name}, tal com és ara",
-  "add.like.ready": "A punt (emkay.ai)"
+  "skills.made": "Feta amb Emkay Blocks"
  },
  "gl-es": {
   "title": "My Emkay",
@@ -905,12 +855,7 @@
   "install.open": "Abrir My Emkay",
   "install.failed": "Non funcionou: {error}",
   "install.login": "Inicia sesión para instalar {title} nos teus Emkays.",
-  "skills.made": "Feita con Emkay Blocks",
-  "add.like": "Configuralo como",
-  "add.like.none": "Nada – o de serie de Emkay",
-  "add.like.mine": "Os teus Emkays",
-  "add.like.device": "{name}, tal como está agora",
-  "add.like.ready": "Listos (emkay.ai)"
+  "skills.made": "Feita con Emkay Blocks"
  },
  "eu-es": {
   "title": "My Emkay",
@@ -988,12 +933,7 @@
   "install.open": "Ireki My Emkay",
   "install.failed": "Ez da ondo joan: {error}",
   "install.login": "Hasi saioa {title} zure Emkayetan instalatzeko.",
-  "skills.made": "Emkay Blocks-ekin egina",
-  "add.like": "Konfiguratu honela",
-  "add.like.none": "Ezer ez – Emkayren lehenetsiak",
-  "add.like.mine": "Zure Emkayak",
-  "add.like.device": "{name}, orain dagoen bezala",
-  "add.like.ready": "Prestatuak (emkay.ai)"
+  "skills.made": "Emkay Blocks-ekin egina"
  },
  "sv-se": {
   "title": "My Emkay",
@@ -1071,12 +1011,7 @@
   "install.open": "Öppna My Emkay",
   "install.failed": "Det gick inte: {error}",
   "install.login": "Logga in för att installera {title} på dina Emkay.",
-  "skills.made": "Gjord i Emkay Blocks",
-  "add.like": "Ställ in den som",
-  "add.like.none": "Inget – Emkays standard",
-  "add.like.mine": "Dina Emkay",
-  "add.like.device": "{name}, som den är nu",
-  "add.like.ready": "Färdiga (emkay.ai)"
+  "skills.made": "Gjord i Emkay Blocks"
  },
  "nb-no": {
   "title": "My Emkay",
@@ -1154,11 +1089,6 @@
   "install.open": "Åpne My Emkay",
   "install.failed": "Det gikk ikke: {error}",
   "install.login": "Logg inn for å installere {title} på Emkay-ene dine.",
-  "skills.made": "Laget i Emkay Blocks",
-  "add.like": "Sett den opp som",
-  "add.like.none": "Ingenting – Emkays standard",
-  "add.like.mine": "Dine Emkay-er",
-  "add.like.device": "{name}, slik den er nå",
-  "add.like.ready": "Ferdige (emkay.ai)"
+  "skills.made": "Laget i Emkay Blocks"
  }
 }

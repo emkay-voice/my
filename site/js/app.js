@@ -275,7 +275,31 @@ function devicesView() {
       ${likeChoice(devices)}
       <div class="qr" id="qr"><button class="btn" data-act="show-code">${esc(t("add.show"))}</button></div>
       <p class="hint">${esc(t("add.warn"))}</p>
-    </div>`;
+    </div>
+    ${profilesCard()}`;
+}
+
+/** The profiles kept here (#333): their names, and Remove. */
+function profilesCard() {
+  const list = group.profiles();
+  if (!list.length) return "";
+  const rows = list.map((x) => `<div class="item"><div class="name">${esc(x.name)}<small>${esc(x.from ? t("profiles.from", { name: x.from }) : "")}</small></div>
+    <button class="link" data-act="drop-profile" data-key="${esc(x.key)}">${esc(t("profiles.remove"))}</button></div>`).join("");
+  return `<div class="card" style="margin-top:18px"><h2>${esc(t("profiles.title"))}</h2>
+    <p class="muted">${esc(t("profiles.intro"))}</p><div class="list">${rows}</div></div>`;
+}
+
+/** A device's setup kept under a name (#333). */
+function keepProfile(dev) {
+  const d = group.devices().find((x) => x.device === dev);
+  const published = group.view.values?.["emkay.devices"]?.[dev]?.v?.profile;
+  if (!d || !published) return;
+  const name = (prompt(t("profiles.name"), d.name) || "").trim().slice(0, 60);
+  if (!name) return;
+  const key = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || `p${Date.now()}`;
+  if (group.profiles().some((x) => x.key === key) && !confirm(t("profiles.replace", { name }))) return;
+  group.keepProfile(key, { name, from: d.name, at: Math.round(Date.now() / 1000), profile: { ...published, name } });
+  changed();
 }
 
 // "Set it up like …" (emkay-voice/emkay#333): one of my Emkays as it is now –
@@ -294,6 +318,7 @@ function likeChoice(devices) {
   return `<label class="like">${esc(t("add.like"))}
     <select id="add-like">${opt("", t("add.like.none"))}
       ${mine.length ? `<optgroup label="${esc(t("add.like.mine"))}">${mine.map((d) => opt(`device:${d.device}`, t("add.like.device", { name: d.name }))).join("")}</optgroup>` : ""}
+      ${group.profiles().length ? `<optgroup label="${esc(t("add.like.saved"))}">${group.profiles().map((x) => opt(`saved:${x.key}`, x.name)).join("")}</optgroup>` : ""}
       ${readyMade?.length ? `<optgroup label="${esc(t("add.like.ready"))}">${readyMade.map((p) => opt(`emkay:${p.id}`, p.name)).join("")}</optgroup>` : ""}
     </select></label>`;
 }
@@ -325,6 +350,9 @@ function deviceView() {
     <p class="muted">${esc(d.seen ? t("device.seen", { when: when(d.seen) }) : t("device.never"))}</p>
     ${missing ? `<div class="section-title">${esc(t("device.from_library"))}</div><div class="list">${missing}</div>` : ""}
     <div class="section-title">${esc(t("device.installed"))}</div><div class="list">${rows}</div>
+    ${group.view.values?.["emkay.devices"]?.[d.device]?.v?.profile
+      ? `<p><button class="btn small" data-act="keep-profile">${esc(t("profiles.keep"))}</button>
+         <span class="hint">${esc(t("profiles.keep.hint"))}</span></p>` : ""}
     <button class="btn small bad" data-act="remove">${esc(t("device.remove"))}</button>`;
 }
 
@@ -410,6 +438,10 @@ function wire(view) {
           break;
         case "add": group.addToLibrary(skill); changed(); break;
         case "show-code": showCode(); break;
+        case "keep-profile": keepProfile(device); break;
+        case "drop-profile":
+          if (confirm(t("profiles.remove.sure"))) { group.dropProfile(el.dataset.key); changed(); }
+          break;
         case "do-install": doInstall(el); break;
         case "install-cancel": offer.reply?.({ op: "cancel" }); // falls through: back to the page
         case "install-close":
