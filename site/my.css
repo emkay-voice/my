@@ -104,3 +104,7 @@ footer { max-width: 1000px; margin: 0 auto; padding: 10px 16px 40px; color: var(
 .install .pick input { width: 20px; height: 20px; accent-color: var(--accent); }
 .install .actions { align-items: center; }
 .install-for { color: var(--fg); font-weight: 600; }
+
+/* "Set it up like …" above the code (emkay-voice/emkay#333) */
+.like { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.like select { padding: 8px 10px; border-radius: 10px; font: inherit; }
