@@ -170,6 +170,17 @@ export class Group {
   addToLibrary(skill) { this.journal.setFlat("library", skill, { want: true }); this.remerge(); this.save(); }
   forget(skill) { this.journal.setFlat("library", skill, { want: false }); this.remerge(); this.save(); }
 
+  // Profiles kept in My Emkay (emkay-voice/emkay#333): a device's setup saved
+  // under a name, in the values "emkay.profiles" – there for "Set it up like"
+  // when that device is long gone. Removing leaves an empty value behind.
+  profiles() {
+    return Object.entries(this.view.values?.["emkay.profiles"] || {})
+      .filter(([, e]) => e.v?.profile).map(([key, e]) => ({ key, ...e.v }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  keepProfile(key, value) { this.journal.set("values", "emkay.profiles", key, value); this.remerge(); this.save(); }
+  dropProfile(key) { this.journal.set("values", "emkay.profiles", key, null); this.remerge(); this.save(); }
+
   setting(skillId, key) { return this.view.settings[skillId]?.[key]?.v; }
   setSetting(skillId, key, value) { this.journal.set("settings", skillId, key, value); this.remerge(); this.save(); }
 }
