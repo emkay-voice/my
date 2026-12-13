@@ -90,7 +90,8 @@
   "profiles.remove": "Remove",
   "profiles.remove.sure": "Remove this profile? The Emkays set up from it keep their setup.",
   "profiles.name": "A name for the profile:",
-  "profiles.replace": "There is already a profile called {name}. Replace it?"
+  "profiles.replace": "There is already a profile called {name}. Replace it?",
+  "ask.foot": "Questions or ideas? Ask in Emkay's discussions on GitHub – reading needs no account:"
  },
  "da-dk": {
   "title": "My Emkay",
@@ -183,7 +184,8 @@
   "profiles.remove": "Fjern",
   "profiles.remove.sure": "Fjern profilen? De Emkays, der er sat op fra den, beholder deres opsætning.",
   "profiles.name": "Et navn til profilen:",
-  "profiles.replace": "Der er allerede en profil, der hedder {name}. Skal den erstattes?"
+  "profiles.replace": "Der er allerede en profil, der hedder {name}. Skal den erstattes?",
+  "ask.foot": "Spørgsmål eller idéer? Spørg i Emkays diskussioner på GitHub – det kræver ingen konto at læse med:"
  },
  "de-de": {
   "title": "My Emkay",
@@ -276,7 +278,8 @@
   "profiles.remove": "Entfernen",
   "profiles.remove.sure": "Dieses Profil entfernen? Die damit eingerichteten Emkays behalten ihre Einrichtung.",
   "profiles.name": "Ein Name für das Profil:",
-  "profiles.replace": "Es gibt schon ein Profil namens {name}. Ersetzen?"
+  "profiles.replace": "Es gibt schon ein Profil namens {name}. Ersetzen?",
+  "ask.foot": "Fragen oder Ideen? Frag in Emkays Diskussionen auf GitHub – zum Lesen braucht man kein Konto:"
  },
  "fr-fr": {
   "title": "My Emkay",
@@ -369,7 +372,8 @@
   "profiles.remove": "Retirer",
   "profiles.remove.sure": "Retirer ce profil ? Les Emkay configurés avec gardent leur configuration.",
   "profiles.name": "Un nom pour le profil :",
-  "profiles.replace": "Il y a déjà un profil nommé {name}. Le remplacer ?"
+  "profiles.replace": "Il y a déjà un profil nommé {name}. Le remplacer ?",
+  "ask.foot": "Des questions ou des idées ? Demandez dans les discussions d'Emkay sur GitHub – pas besoin de compte pour lire :"
  },
  "es-es": {
   "title": "My Emkay",
@@ -462,7 +466,8 @@
   "profiles.remove": "Quitar",
   "profiles.remove.sure": "¿Quitar este perfil? Los Emkay configurados con él conservan su configuración.",
   "profiles.name": "Un nombre para el perfil:",
-  "profiles.replace": "Ya hay un perfil llamado {name}. ¿Reemplazarlo?"
+  "profiles.replace": "Ya hay un perfil llamado {name}. ¿Reemplazarlo?",
+  "ask.foot": "¿Preguntas o ideas? Pregunta en las discusiones de Emkay en GitHub; para leer no hace falta cuenta:"
  },
  "it-it": {
   "title": "My Emkay",
@@ -555,7 +560,8 @@
   "profiles.remove": "Rimuovi",
   "profiles.remove.sure": "Rimuovere questo profilo? Gli Emkay configurati con esso mantengono la loro configurazione.",
   "profiles.name": "Un nome per il profilo:",
-  "profiles.replace": "Esiste già un profilo chiamato {name}. Sostituirlo?"
+  "profiles.replace": "Esiste già un profilo chiamato {name}. Sostituirlo?",
+  "ask.foot": "Domande o idee? Chiedi nelle discussioni di Emkay su GitHub – per leggere non serve un account:"
  },
  "nl-nl": {
   "title": "My Emkay",
@@ -648,7 +654,8 @@
   "profiles.remove": "Verwijderen",
   "profiles.remove.sure": "Dit profiel verwijderen? De Emkays die ermee zijn ingesteld houden hun instellingen.",
   "profiles.name": "Een naam voor het profiel:",
-  "profiles.replace": "Er is al een profiel met de naam {name}. Vervangen?"
+  "profiles.replace": "Er is al een profiel met de naam {name}. Vervangen?",
+  "ask.foot": "Vragen of ideeën? Vraag het in de discussies van Emkay op GitHub – meelezen kan zonder account:"
  },
  "pt-pt": {
   "title": "My Emkay",
@@ -741,7 +748,8 @@
   "profiles.remove": "Remover",
   "profiles.remove.sure": "Remover este perfil? Os Emkay configurados com ele mantêm a configuração.",
   "profiles.name": "Um nome para o perfil:",
-  "profiles.replace": "Já existe um perfil chamado {name}. Substituir?"
+  "profiles.replace": "Já existe um perfil chamado {name}. Substituir?",
+  "ask.foot": "Perguntas ou ideias? Pergunte nas discussões do Emkay no GitHub – para ler não é preciso conta:"
  },
  "pt-br": {
   "title": "My Emkay",
@@ -834,7 +842,8 @@
   "profiles.remove": "Remover",
   "profiles.remove.sure": "Remover este perfil? Os Emkays configurados com ele mantêm a configuração.",
   "profiles.name": "Um nome para o perfil:",
-  "profiles.replace": "Já existe um perfil chamado {name}. Substituir?"
+  "profiles.replace": "Já existe um perfil chamado {name}. Substituir?",
+  "ask.foot": "Perguntas ou ideias? Pergunte nas discussões do Emkay no GitHub – para ler não é preciso conta:"
  },
  "ca-es": {
   "title": "My Emkay",
@@ -927,7 +936,8 @@
   "profiles.remove": "Treu",
   "profiles.remove.sure": "Treure aquest perfil? Els Emkay configurats amb ell conserven la configuració.",
   "profiles.name": "Un nom per al perfil:",
-  "profiles.replace": "Ja hi ha un perfil anomenat {name}. El substitueixes?"
+  "profiles.replace": "Ja hi ha un perfil anomenat {name}. El substitueixes?",
+  "ask.foot": "Preguntes o idees? Pregunta a les discussions de l'Emkay a GitHub; per llegir no cal cap compte:"
  },
  "gl-es": {
   "title": "My Emkay",
@@ -1020,7 +1030,8 @@
   "profiles.remove": "Quitar",
   "profiles.remove.sure": "Quitar este perfil? Os Emkay configurados con el conservan a configuración.",
   "profiles.name": "Un nome para o perfil:",
-  "profiles.replace": "Xa hai un perfil chamado {name}. Substituílo?"
+  "profiles.replace": "Xa hai un perfil chamado {name}. Substituílo?",
+  "ask.foot": "Preguntas ou ideas? Pregunta nas discusións de Emkay en GitHub; para ler non fai falla conta:"
  },
  "eu-es": {
   "title": "My Emkay",
@@ -1113,7 +1124,8 @@
   "profiles.remove": "Kendu",
   "profiles.remove.sure": "Profil hau kendu? Harekin konfiguratutako Emkayek beren konfigurazioa mantentzen dute.",
   "profiles.name": "Profilaren izena:",
-  "profiles.replace": "Badago {name} izeneko profil bat. Ordeztu?"
+  "profiles.replace": "Badago {name} izeneko profil bat. Ordeztu?",
+  "ask.foot": "Galderak edo ideiak? Galdetu Emkayren GitHubeko eztabaidetan – irakurtzeko ez da konturik behar:"
  },
  "sv-se": {
   "title": "My Emkay",
@@ -1206,7 +1218,8 @@
   "profiles.remove": "Ta bort",
   "profiles.remove.sure": "Ta bort profilen? De Emkay som ställts in med den behåller sin inställning.",
   "profiles.name": "Ett namn på profilen:",
-  "profiles.replace": "Det finns redan en profil som heter {name}. Ersätta den?"
+  "profiles.replace": "Det finns redan en profil som heter {name}. Ersätta den?",
+  "ask.foot": "Frågor eller idéer? Fråga i Emkays diskussioner på GitHub – för att läsa behövs inget konto:"
  },
  "nb-no": {
   "title": "My Emkay",
@@ -1299,6 +1312,7 @@
   "profiles.remove": "Fjern",
   "profiles.remove.sure": "Fjerne profilen? Emkay-ene som er satt opp med den, beholder oppsettet sitt.",
   "profiles.name": "Et navn på profilen:",
-  "profiles.replace": "Det finnes allerede en profil som heter {name}. Erstatte den?"
+  "profiles.replace": "Det finnes allerede en profil som heter {name}. Erstatte den?",
+  "ask.foot": "Spørsmål eller ideer? Spør i Emkays diskusjoner på GitHub – det trengs ingen konto for å lese:"
  }
 }
