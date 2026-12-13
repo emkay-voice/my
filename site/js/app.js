@@ -272,9 +272,30 @@ function devicesView() {
     <div class="card" style="margin-top:18px">
       <h2>${esc(t("add.title"))}</h2>
       <p>${esc(t("add.intro"))}</p>
+      ${likeChoice(devices)}
       <div class="qr" id="qr"><button class="btn" data-act="show-code">${esc(t("add.show"))}</button></div>
       <p class="hint">${esc(t("add.warn"))}</p>
     </div>`;
+}
+
+// "Set it up like …" (emkay-voice/emkay#333): one of my Emkays as it is now –
+// each publishes its own setup under the values "emkay.devices" – or one of
+// emkay.ai's ready-made profiles. Only a name goes in the code's link
+// (&profile=): the new Emkay joins first, then reads the setup from the group.
+let readyMade = null;
+let like = "";
+fetch("https://app.emkay.ai/setups/index.json").then((r) => r.json())
+  .then((d) => { readyMade = d.setups || []; if (group) render(); }).catch(() => { readyMade = []; });
+
+function likeChoice(devices) {
+  const published = group.view.values?.["emkay.devices"] || {};
+  const mine = devices.filter((d) => published[d.device]?.v?.profile);
+  const opt = (v, label) => `<option value="${esc(v)}" ${v === like ? "selected" : ""}>${esc(label)}</option>`;
+  return `<label class="like">${esc(t("add.like"))}
+    <select id="add-like">${opt("", t("add.like.none"))}
+      ${mine.length ? `<optgroup label="${esc(t("add.like.mine"))}">${mine.map((d) => opt(`device:${d.device}`, t("add.like.device", { name: d.name }))).join("")}</optgroup>` : ""}
+      ${readyMade?.length ? `<optgroup label="${esc(t("add.like.ready"))}">${readyMade.map((p) => opt(`emkay:${p.id}`, p.name)).join("")}</optgroup>` : ""}
+    </select></label>`;
 }
 
 function pendingFor(dev, skill) {
@@ -418,6 +439,8 @@ function wire(view) {
       soon = setTimeout(refresh, 1200);
     };
   }
+  const likeSel = view.querySelector("#add-like");
+  if (likeSel) likeSel.onchange = () => { like = likeSel.value; if ($("qr").querySelector("canvas")) showCode(); };
   const q = view.querySelector("#q");
   if (q) q.oninput = () => { query = q.value; const at = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(at, at); };
 }
@@ -433,7 +456,7 @@ async function showCode() {
   // a link to Emkay itself: scanned with a phone's camera, its Emkay opens
   // and joins (Emkay's #join=); copied, it can be pasted under Join, and
   // this page logs in with it too. The code after "#" stays in the browser
-  const code = "https://app.emkay.ai/#join=" + group.code();
+  const code = "https://app.emkay.ai/#join=" + group.code() + (like ? "&profile=" + encodeURIComponent(like) : "");
   const qr = window.qrcode(0, "M");
   window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
   qr.addData(code, "Byte");
