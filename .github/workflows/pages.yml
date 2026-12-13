@@ -32,7 +32,7 @@ jobs:
       # and a file the page sealed opened by the plugin
       - name: The page and the devices agree
         run: |
-          pip install -q "git+https://github.com/emkay-voice/ovos-PHAL-plugin-sync@dev"
+          pip install -q "git+https://github.com/emkay-voice/ovos-PHAL-plugin-sync@main"
           python tools/vectors.py make
           node --test tests/format.test.mjs
           python tools/vectors.py check
