@@ -1,4 +1,4 @@
-# My Emkay – my.emkay.ai
+# <img src='https://raw.githubusercontent.com/emkay-voice/design/main/icons/my-emkay.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> My Emkay – my.emkay.ai
 
 All your Emkays as one: the work PC, the living room, the old tablet in the
 bedroom – their skills, their settings, what they remember. A page in your
